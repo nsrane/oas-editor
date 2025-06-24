@@ -1,0 +1,119 @@
+import React, { useState } from 'react';
+import { useOpenAPIEditor } from './hooks/useOpenAPIEditor';
+import { Sidebar } from './components/Sidebar';
+import { MainEditor } from './components/MainEditor';
+import { PreviewPanel } from './components/PreviewPanel';
+import { CodeEditor } from './components/CodeEditor';
+import { ImportDialog } from './components/ImportDialog';
+import { GenerateDialog } from './components/GenerateDialog';
+import { MockServerPanel } from './components/MockServerPanel';
+
+function App() {
+  const {
+    spec,
+    editorState,
+    setEditorState,
+    syncEngine,
+    onSpecFromCode,
+    importSpec,
+    resetSpec,
+    updateInfo,
+    addPath,
+    removePath,
+    addOperation,
+    removeOperation,
+    updateOperation,
+    addSchema,
+    removeSchema,
+    updateSchema
+  } = useOpenAPIEditor();
+
+  const [showImportDialog, setShowImportDialog] = useState(false);
+  const [showGenerateDialog, setShowGenerateDialog] = useState(false);
+  const [showCodeEditor, setShowCodeEditor] = useState(false);
+  const [showMockServer, setShowMockServer] = useState(false);
+
+  const handleAddOperation = (path: string, method: any) => {
+    addOperation(path, method, {
+      summary: `${method.toUpperCase()} ${path}`,
+      responses: {
+        '200': {
+          description: 'Successful response'
+        }
+      }
+    });
+  };
+
+  const handleReset = () => {
+    if (confirm('Are you sure you want to reset the API specification? This will remove all current data.')) {
+      resetSpec();
+    }
+  };
+
+  const handleGenerate = (generatedSpec: any) => {
+    importSpec(generatedSpec);
+    setEditorState({ selectedType: 'info' });
+  };
+
+  return (
+    <div className="h-screen bg-gray-100 flex" data-testid="app-container">
+      <Sidebar
+        spec={spec}
+        editorState={editorState}
+        onEditorStateChange={setEditorState}
+        onAddPath={addPath}
+        onRemovePath={removePath}
+        onAddOperation={handleAddOperation}
+        onRemoveOperation={removeOperation}
+        onAddSchema={(name) => addSchema(name, { type: 'object', properties: {} })}
+        onRemoveSchema={removeSchema}
+        onImportClick={() => setShowImportDialog(true)}
+        onGenerateClick={() => setShowGenerateDialog(true)}
+        onResetClick={handleReset}
+        onCodeEditorToggle={() => setShowCodeEditor(!showCodeEditor)}
+        showCodeEditor={showCodeEditor}
+        onMockServerToggle={() => setShowMockServer(!showMockServer)}
+        showMockServer={showMockServer}
+      />
+      
+      <div className="flex-1 flex">
+        <MainEditor
+          spec={spec}
+          editorState={editorState}
+          onUpdateInfo={updateInfo}
+          onUpdateOperation={updateOperation}
+          onUpdateSchema={updateSchema}
+        />
+        
+        {showCodeEditor && syncEngine && (
+          <div className="w-1/2 border-l border-gray-200">
+            <CodeEditor
+              syncEngine={syncEngine}
+              onSpecChange={onSpecFromCode}
+            />
+          </div>
+        )}
+      </div>
+      
+      {showMockServer ? (
+        <MockServerPanel spec={spec} />
+      ) : (
+        <PreviewPanel spec={spec} />
+      )}
+
+      <ImportDialog
+        isOpen={showImportDialog}
+        onClose={() => setShowImportDialog(false)}
+        onImport={importSpec}
+      />
+
+      <GenerateDialog
+        isOpen={showGenerateDialog}
+        onClose={() => setShowGenerateDialog(false)}
+        onGenerate={handleGenerate}
+      />
+    </div>
+  );
+}
+
+export default App;

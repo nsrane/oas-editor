@@ -1,0 +1,12 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Invalid API"
+    // Missing comma and version field
+  "paths": {
+    "/test": {
+      "get": {
+        // Missing responses field
+      }
+    }
+  }
