@@ -91,7 +91,7 @@ export const MainEditor: React.FC<MainEditorProps> = ({
                 <li>• Add paths for your endpoints</li>
                 <li>• Create schemas for your data models</li>
                 <li>• Use schemas in request/response bodies</li>
-                <li>• Sign in to unlock advanced features like AI generation</li>
+                <li>• Generate APIs with AI using the Generate button</li>
               </ul>
             </div>
           </div>
