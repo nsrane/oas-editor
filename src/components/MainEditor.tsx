@@ -4,7 +4,6 @@ import { OpenAPISpec, EditorState, HTTPMethod } from '../types/openapi';
 import { InfoEditor } from './editors/InfoEditor';
 import { OperationEditor } from './editors/OperationEditor';
 import { SchemaEditor } from './editors/SchemaEditor';
-import { AuthGuard } from './auth/AuthGuard';
 
 interface MainEditorProps {
   spec: OpenAPISpec;
@@ -45,17 +44,15 @@ export const MainEditor: React.FC<MainEditorProps> = ({
         }
 
         return (
-          <AuthGuard feature="operation editing">
-            <OperationEditor
-              operation={operation}
-              method={editorState.selectedMethod}
-              path={editorState.selectedPath}
-              availableSchemas={availableSchemas}
-              onUpdate={(updatedOperation) => 
-                onUpdateOperation(editorState.selectedPath!, editorState.selectedMethod!, updatedOperation)
-              }
-            />
-          </AuthGuard>
+          <OperationEditor
+            operation={operation}
+            method={editorState.selectedMethod}
+            path={editorState.selectedPath}
+            availableSchemas={availableSchemas}
+            onUpdate={(updatedOperation) => 
+              onUpdateOperation(editorState.selectedPath!, editorState.selectedMethod!, updatedOperation)
+            }
+          />
         );
 
       case 'schema':
@@ -69,15 +66,13 @@ export const MainEditor: React.FC<MainEditorProps> = ({
         }
 
         return (
-          <AuthGuard feature="schema editing">
-            <SchemaEditor
-              schema={schema}
-              schemaName={editorState.selectedSchema}
-              onUpdate={(updatedSchema) => 
-                onUpdateSchema(editorState.selectedSchema!, updatedSchema)
-              }
-            />
-          </AuthGuard>
+          <SchemaEditor
+            schema={schema}
+            schemaName={editorState.selectedSchema}
+            onUpdate={(updatedSchema) => 
+              onUpdateSchema(editorState.selectedSchema!, updatedSchema)
+            }
+          />
         );
 
       default:
