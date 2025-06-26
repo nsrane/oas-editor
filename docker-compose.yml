@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  openapi-editor:
+    build: .
+    ports:
+      - "80:80"           # Main application
+      - "3001:3001"       # Mock server
+      - "3002:3002"       # Auth server  
+      - "3003:3003"       # Storage server
+      - "27017:27017"     # MongoDB
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://localhost:27017/openapi-editor
+      - JWT_SECRET=${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
+      - VITE_GITHUB_CLIENT_ID=${VITE_GITHUB_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
+      - AUTH_PORT=3002
+      - STORAGE_PORT=3003
+      - MOCK_PORT=3001
+    volumes:
+      - mongodb_data:/data/db
+      - app_logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  mongodb_data:
+    driver: local
+  app_logs:
+    driver: local
