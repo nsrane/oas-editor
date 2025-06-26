@@ -28,16 +28,15 @@ export const MainEditor: React.FC<MainEditorProps> = ({
   // Get available schemas for reference in operations
   const availableSchemas = Object.keys(spec.components?.schemas || {});
 
-  // Wrapper function to require authentication for editing
-  const requireAuth = <T extends any[]>(fn: (...args: T) => void) => {
-    return (...args: T) => {
-      if (!authState.isAuthenticated) {
-        setShowLoginDialog(true);
-        return;
-      }
-      fn(...args);
-    };
+const requireAuth = (fn: (...args: any[]) => void) => {
+  return (...args: any[]) => {
+    if (!authState.isAuthenticated) {
+      setShowLoginDialog(true);
+      return;
+    }
+    fn(...args);
   };
+};
 
   const renderEditor = () => {
     switch (editorState.selectedType) {
