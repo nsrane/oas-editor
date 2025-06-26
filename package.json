@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run --browser electron --headless",
-    "test:e2e": "start-server-and-test dev http://localhost:5173 'cypress run --browser electron --headless'"
+    "test:e2e": "start-server-and-test dev http://localhost:5173 'cypress run --browser electron --headless'",
+    "mock-server": "node src/mock-server/server.js",
+    "auth-server": "node src/server/auth-server.js"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -20,7 +22,8 @@
     "@monaco-editor/react": "^4.6.0",
     "js-yaml": "^4.1.0",
     "express": "^4.18.2",
-    "cors": "^2.8.5"
+    "cors": "^2.8.5",
+    "node-fetch": "^3.3.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
@@ -41,6 +44,7 @@
     "vite": "^5.4.1",
     "@types/js-yaml": "^4.0.5",
     "@types/express": "^4.17.17",
-    "@types/cors": "^2.8.13"
+    "@types/cors": "^2.8.13",
+    "@types/node-fetch": "^2.6.4"
   }
 }
