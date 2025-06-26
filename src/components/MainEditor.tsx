@@ -4,6 +4,7 @@ import { OpenAPISpec, EditorState, HTTPMethod } from '../types/openapi';
 import { InfoEditor } from './editors/InfoEditor';
 import { OperationEditor } from './editors/OperationEditor';
 import { SchemaEditor } from './editors/SchemaEditor';
+import { AuthGuard } from './auth/AuthGuard';
 
 interface MainEditorProps {
   spec: OpenAPISpec;
@@ -44,15 +45,17 @@ export const MainEditor: React.FC<MainEditorProps> = ({
         }
 
         return (
-          <OperationEditor
-            operation={operation}
-            method={editorState.selectedMethod}
-            path={editorState.selectedPath}
-            availableSchemas={availableSchemas}
-            onUpdate={(updatedOperation) => 
-              onUpdateOperation(editorState.selectedPath!, editorState.selectedMethod!, updatedOperation)
-            }
-          />
+          <AuthGuard feature="operation editing">
+            <OperationEditor
+              operation={operation}
+              method={editorState.selectedMethod}
+              path={editorState.selectedPath}
+              availableSchemas={availableSchemas}
+              onUpdate={(updatedOperation) => 
+                onUpdateOperation(editorState.selectedPath!, editorState.selectedMethod!, updatedOperation)
+              }
+            />
+          </AuthGuard>
         );
 
       case 'schema':
@@ -66,13 +69,15 @@ export const MainEditor: React.FC<MainEditorProps> = ({
         }
 
         return (
-          <SchemaEditor
-            schema={schema}
-            schemaName={editorState.selectedSchema}
-            onUpdate={(updatedSchema) => 
-              onUpdateSchema(editorState.selectedSchema!, updatedSchema)
-            }
-          />
+          <AuthGuard feature="schema editing">
+            <SchemaEditor
+              schema={schema}
+              schemaName={editorState.selectedSchema}
+              onUpdate={(updatedSchema) => 
+                onUpdateSchema(editorState.selectedSchema!, updatedSchema)
+              }
+            />
+          </AuthGuard>
         );
 
       default:
@@ -91,7 +96,7 @@ export const MainEditor: React.FC<MainEditorProps> = ({
                 <li>• Add paths for your endpoints</li>
                 <li>• Create schemas for your data models</li>
                 <li>• Use schemas in request/response bodies</li>
-                <li>• Generate APIs with AI using the Generate button</li>
+                <li>• Sign in to unlock advanced features like AI generation</li>
               </ul>
             </div>
           </div>

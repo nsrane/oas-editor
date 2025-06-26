@@ -14,9 +14,13 @@ import {
   Code,
   Eye,
   Server,
-  Wand2
+  Wand2,
+  Lock
 } from 'lucide-react';
 import { OpenAPISpec, HTTPMethod, EditorState } from '../types/openapi';
+import { AuthGuard } from './auth/AuthGuard';
+import { FeatureGate } from './auth/FeatureGate';
+import { useAuth } from '../hooks/useAuth';
 
 interface SidebarProps {
   spec: OpenAPISpec;
@@ -68,6 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onMockServerToggle,
   showMockServer
 }) => {
+  const { authState } = useAuth();
   const [expandedPaths, setExpandedPaths] = useState<Set<string>>(new Set());
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['info', 'paths', 'schemas']));
   const [newPathName, setNewPathName] = useState('');
@@ -116,6 +121,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
     onAddOperation(path, method);
   };
 
+  // Protected action wrapper
+  const ProtectedButton: React.FC<{
+    onClick: () => void;
+    children: React.ReactNode;
+    className?: string;
+    title?: string;
+    disabled?: boolean;
+    requireAuth?: boolean;
+  }> = ({ onClick, children, className, title, disabled, requireAuth = true }) => {
+    if (requireAuth && !authState.isAuthenticated) {
+      return (
+        <button
+          disabled
+          className={`${className} opacity-50 cursor-not-allowed relative group`}
+          title="Sign in required"
+        >
+          {children}
+          <Lock className="w-3 h-3 absolute -top-1 -right-1 text-gray-400" />
+        </button>
+      );
+    }
+
+    return (
+      <button
+        onClick={onClick}
+        disabled={disabled}
+        className={className}
+        title={title}
+      >
+        {children}
+      </button>
+    );
+  };
+
   return (
     <div className="w-80 bg-white border-r border-gray-200 flex flex-col">
       <div className="p-4 border-b border-gray-200">
@@ -127,20 +166,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Action Buttons */}
         <div className="space-y-2">
           <div className="flex space-x-2">
-            <button
-              onClick={onGenerateClick}
-              className="flex-1 flex items-center justify-center px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
+            <FeatureGate
+              feature="AI Generation"
+              description="Generate APIs using natural language with advanced AI models"
+              icon={<Wand2 className="w-6 h-6 text-white" />}
+              premium
             >
-              <Wand2 className="w-4 h-4 mr-1" />
-              Generate
-            </button>
-            <button
-              onClick={onImportClick}
-              className="flex-1 flex items-center justify-center px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
-            >
-              <Upload className="w-4 h-4 mr-1" />
-              Import
-            </button>
+              <button
+                onClick={onGenerateClick}
+                className="flex-1 flex items-center justify-center px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
+              >
+                <Wand2 className="w-4 h-4 mr-1" />
+                Generate
+              </button>
+            </FeatureGate>
+            
+            <AuthGuard feature="import functionality">
+              <button
+                onClick={onImportClick}
+                className="flex-1 flex items-center justify-center px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+              >
+                <Upload className="w-4 h-4 mr-1" />
+                Import
+              </button>
+            </AuthGuard>
+            
             <button
               onClick={onResetClick}
               className="flex items-center justify-center px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm"
@@ -152,47 +202,60 @@ export const Sidebar: React.FC<SidebarProps> = ({
           
           {/* View Toggle Buttons */}
           <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={onCodeEditorToggle}
-              className={`flex items-center justify-center px-3 py-2 rounded-lg transition-colors text-sm ${
-                showCodeEditor
-                  ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+            <FeatureGate
+              feature="Code Editor"
+              description="Real-time code synchronization with visual editor"
+              icon={<Code className="w-6 h-6 text-white" />}
             >
-              {showCodeEditor ? (
-                <>
-                  <Eye className="w-4 h-4 mr-1" />
-                  Hide Code
-                </>
-              ) : (
-                <>
-                  <Code className="w-4 h-4 mr-1" />
-                  Show Code
-                </>
-              )}
-            </button>
+              <button
+                onClick={onCodeEditorToggle}
+                className={`flex items-center justify-center px-3 py-2 rounded-lg transition-colors text-sm ${
+                  showCodeEditor
+                    ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {showCodeEditor ? (
+                  <>
+                    <Eye className="w-4 h-4 mr-1" />
+                    Hide Code
+                  </>
+                ) : (
+                  <>
+                    <Code className="w-4 h-4 mr-1" />
+                    Show Code
+                  </>
+                )}
+              </button>
+            </FeatureGate>
             
-            <button
-              onClick={onMockServerToggle}
-              className={`flex items-center justify-center px-3 py-2 rounded-lg transition-colors text-sm ${
-                showMockServer
-                  ? 'bg-purple-100 text-purple-800 hover:bg-purple-200'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
+            <FeatureGate
+              feature="Mock Server"
+              description="Generate realistic mock APIs for testing and development"
+              icon={<Server className="w-6 h-6 text-white" />}
+              premium
             >
-              {showMockServer ? (
-                <>
-                  <Eye className="w-4 h-4 mr-1" />
-                  Hide Mock
-                </>
-              ) : (
-                <>
-                  <Server className="w-4 h-4 mr-1" />
-                  Mock Server
-                </>
-              )}
-            </button>
+              <button
+                onClick={onMockServerToggle}
+                className={`flex items-center justify-center px-3 py-2 rounded-lg transition-colors text-sm ${
+                  showMockServer
+                    ? 'bg-purple-100 text-purple-800 hover:bg-purple-200'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {showMockServer ? (
+                  <>
+                    <Eye className="w-4 h-4 mr-1" />
+                    Hide Mock
+                  </>
+                ) : (
+                  <>
+                    <Server className="w-4 h-4 mr-1" />
+                    Mock Server
+                  </>
+                )}
+              </button>
+            </FeatureGate>
           </div>
         </div>
       </div>
@@ -241,7 +304,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span className="font-medium text-gray-900">Paths</span>
             </div>
             <div className="flex items-center">
-              <button
+              <ProtectedButton
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowNewPath(true);
@@ -250,7 +313,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Add Path"
               >
                 <Plus className="w-3 h-3 text-gray-600" />
-              </button>
+              </ProtectedButton>
               {expandedSections.has('paths') ? (
                 <ChevronDown className="w-4 h-4 text-gray-500" />
               ) : (
@@ -261,7 +324,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {expandedSections.has('paths') && (
             <div className="pb-2">
-              {showNewPath && (
+              {showNewPath && authState.isAuthenticated && (
                 <div className="px-6 py-2 bg-gray-50">
                   <input
                     type="text"
@@ -292,13 +355,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       )}
                       <span className="text-sm font-mono text-gray-800">{path}</span>
                     </button>
-                    <button
+                    <ProtectedButton
                       onClick={() => onRemovePath(path)}
                       className="p-1 hover:bg-red-100 rounded transition-colors"
                       title="Remove Path"
                     >
                       <Trash2 className="w-3 h-3 text-red-600" />
-                    </button>
+                    </ProtectedButton>
                   </div>
 
                   {expandedPaths.has(path) && (
@@ -327,21 +390,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 {method.toUpperCase()}
                               </button>
                             ) : (
-                              <button
+                              <ProtectedButton
                                 onClick={() => handleAddOperation(path, method)}
                                 className="flex-1 text-left px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 rounded transition-colors border border-dashed border-gray-300"
                               >
                                 + {method.toUpperCase()}
-                              </button>
+                              </ProtectedButton>
                             )}
                             {operation && (
-                              <button
+                              <ProtectedButton
                                 onClick={() => onRemoveOperation(path, method)}
                                 className="ml-2 p-1 hover:bg-red-100 rounded transition-colors"
                                 title="Remove Operation"
                               >
                                 <Trash2 className="w-3 h-3 text-red-600" />
-                              </button>
+                              </ProtectedButton>
                             )}
                           </div>
                         );
@@ -365,7 +428,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span className="font-medium text-gray-900">Schemas</span>
             </div>
             <div className="flex items-center">
-              <button
+              <ProtectedButton
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowNewSchema(true);
@@ -374,7 +437,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Add Schema"
               >
                 <Plus className="w-3 h-3 text-gray-600" />
-              </button>
+              </ProtectedButton>
               {expandedSections.has('schemas') ? (
                 <ChevronDown className="w-4 h-4 text-gray-500" />
               ) : (
@@ -385,7 +448,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {expandedSections.has('schemas') && (
             <div className="pb-2">
-              {showNewSchema && (
+              {showNewSchema && authState.isAuthenticated && (
                 <div className="px-6 py-2 bg-gray-50">
                   <input
                     type="text"
@@ -417,13 +480,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   >
                     {schemaName}
                   </button>
-                  <button
+                  <ProtectedButton
                     onClick={() => onRemoveSchema(schemaName)}
                     className="p-1 hover:bg-red-100 rounded transition-colors"
                     title="Remove Schema"
                   >
                     <Trash2 className="w-3 h-3 text-red-600" />
-                  </button>
+                  </ProtectedButton>
                 </div>
               ))}
             </div>
