@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FileText } from 'lucide-react';
 import { OpenAPISpec, EditorState, HTTPMethod } from '../types/openapi';
 import { InfoEditor } from './editors/InfoEditor';
 import { OperationEditor } from './editors/OperationEditor';
 import { SchemaEditor } from './editors/SchemaEditor';
+import { useAuth } from '../hooks/useAuth';
+import { LoginDialog } from './auth/LoginDialog';
 
 interface MainEditorProps {
   spec: OpenAPISpec;
@@ -20,8 +22,22 @@ export const MainEditor: React.FC<MainEditorProps> = ({
   onUpdateOperation,
   onUpdateSchema
 }) => {
+  const { authState } = useAuth();
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
+
   // Get available schemas for reference in operations
   const availableSchemas = Object.keys(spec.components?.schemas || {});
+
+  // Wrapper function to require authentication for editing
+  const requireAuth = <T extends any[]>(fn: (...args: T) => void) => {
+    return (...args: T) => {
+      if (!authState.isAuthenticated) {
+        setShowLoginDialog(true);
+        return;
+      }
+      fn(...args);
+    };
+  };
 
   const renderEditor = () => {
     switch (editorState.selectedType) {
@@ -29,7 +45,7 @@ export const MainEditor: React.FC<MainEditorProps> = ({
         return (
           <InfoEditor
             info={spec.info}
-            onUpdate={onUpdateInfo}
+            onUpdate={requireAuth(onUpdateInfo)}
           />
         );
 
@@ -49,9 +65,9 @@ export const MainEditor: React.FC<MainEditorProps> = ({
             method={editorState.selectedMethod}
             path={editorState.selectedPath}
             availableSchemas={availableSchemas}
-            onUpdate={(updatedOperation) => 
+            onUpdate={requireAuth((updatedOperation) => 
               onUpdateOperation(editorState.selectedPath!, editorState.selectedMethod!, updatedOperation)
-            }
+            )}
           />
         );
 
@@ -69,9 +85,9 @@ export const MainEditor: React.FC<MainEditorProps> = ({
           <SchemaEditor
             schema={schema}
             schemaName={editorState.selectedSchema}
-            onUpdate={(updatedSchema) => 
+            onUpdate={requireAuth((updatedSchema) => 
               onUpdateSchema(editorState.selectedSchema!, updatedSchema)
-            }
+            )}
           />
         );
 
@@ -100,10 +116,17 @@ export const MainEditor: React.FC<MainEditorProps> = ({
   };
 
   return (
-    <div className="flex-1 bg-white overflow-y-auto">
-      <div className="p-6">
-        {renderEditor()}
+    <>
+      <div className="flex-1 bg-white overflow-y-auto">
+        <div className="p-6">
+          {renderEditor()}
+        </div>
       </div>
-    </div>
+
+      <LoginDialog
+        isOpen={showLoginDialog}
+        onClose={() => setShowLoginDialog(false)}
+      />
+    </>
   );
 };
