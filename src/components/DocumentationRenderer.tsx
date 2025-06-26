@@ -1,14 +1,11 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { 
   FileText, 
-  ExternalLink, 
   Download, 
-  Eye, 
   Code2, 
   Palette,
   RefreshCw,
-  CheckCircle,
-  AlertCircle
+  CheckCircle
 } from 'lucide-react';
 import { OpenAPISpec, OperationObject, SchemaObject } from '../types/openapi';
 

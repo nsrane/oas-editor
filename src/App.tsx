@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useOpenAPIEditor } from './hooks/useOpenAPIEditor';
 import { AuthProvider } from './components/auth/AuthProvider';
 import { Header } from './components/Header';

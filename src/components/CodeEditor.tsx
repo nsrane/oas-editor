@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
-import { Code, FileText, AlertCircle, CheckCircle, RotateCcw } from 'lucide-react';
+import { Code, FileText, AlertCircle, CheckCircle } from 'lucide-react';
 import { SyncEngine, SyncState, SyncFormat, ValidationError } from '../utils/sync-engine';
 
 interface CodeEditorProps {
