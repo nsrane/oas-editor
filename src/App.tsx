@@ -9,6 +9,7 @@ import { CodeEditor } from './components/CodeEditor';
 import { ImportDialog } from './components/ImportDialog';
 import { GenerateDialog } from './components/GenerateDialog';
 import { MockServerPanel } from './components/MockServerPanel';
+import { CloudStoragePanel } from './components/CloudStorage/CloudStoragePanel';
 
 function AppContent() {
   const {
@@ -34,6 +35,7 @@ function AppContent() {
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
   const [showCodeEditor, setShowCodeEditor] = useState(false);
   const [showMockServer, setShowMockServer] = useState(false);
+  const [showCloudStorage, setShowCloudStorage] = useState(false);
 
   const handleAddOperation = (path: string, method: any) => {
     addOperation(path, method, {
@@ -54,6 +56,11 @@ function AppContent() {
 
   const handleGenerate = (generatedSpec: any) => {
     importSpec(generatedSpec);
+    setEditorState({ selectedType: 'info' });
+  };
+
+  const handleLoadSpec = (loadedSpec: any) => {
+    importSpec(loadedSpec);
     setEditorState({ selectedType: 'info' });
   };
 
@@ -79,6 +86,8 @@ function AppContent() {
           showCodeEditor={showCodeEditor}
           onMockServerToggle={() => setShowMockServer(!showMockServer)}
           showMockServer={showMockServer}
+          onCloudStorageToggle={() => setShowCloudStorage(!showCloudStorage)}
+          showCloudStorage={showCloudStorage}
         />
         
         <div className="flex-1 flex">
@@ -100,7 +109,15 @@ function AppContent() {
           )}
         </div>
         
-        {showMockServer ? (
+        {showCloudStorage ? (
+          <CloudStoragePanel
+            currentSpec={spec}
+            onLoadSpec={handleLoadSpec}
+            onSpecSaved={(specId) => {
+              console.log('Specification saved with ID:', specId);
+            }}
+          />
+        ) : showMockServer ? (
           <MockServerPanel spec={spec} />
         ) : (
           <PreviewPanel spec={spec} />

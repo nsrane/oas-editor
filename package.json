@@ -12,7 +12,8 @@
     "cypress:run": "cypress run --browser electron --headless",
     "test:e2e": "start-server-and-test dev http://localhost:5173 'cypress run --browser electron --headless'",
     "mock-server": "node src/mock-server/server.js",
-    "auth-server": "node src/server/auth-server.js"
+    "auth-server": "node src/server/auth-server.js",
+    "storage-server": "node src/server/storage-server.js"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -23,7 +24,12 @@
     "js-yaml": "^4.1.0",
     "express": "^4.18.2",
     "cors": "^2.8.5",
-    "node-fetch": "^3.3.2"
+    "node-fetch": "^3.3.2",
+    "mongodb": "^6.3.0",
+    "mongoose": "^8.0.3",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "uuid": "^9.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
@@ -45,6 +51,9 @@
     "@types/js-yaml": "^4.0.5",
     "@types/express": "^4.17.17",
     "@types/cors": "^2.8.13",
-    "@types/node-fetch": "^2.6.4"
+    "@types/node-fetch": "^2.6.4",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.5",
+    "@types/uuid": "^9.0.7"
   }
 }

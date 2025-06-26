@@ -14,7 +14,8 @@ import {
   Code,
   Eye,
   Server,
-  Wand2
+  Wand2,
+  Cloud
 } from 'lucide-react';
 import { OpenAPISpec, HTTPMethod, EditorState } from '../types/openapi';
 import { useAuth } from '../hooks/useAuth';
@@ -37,6 +38,8 @@ interface SidebarProps {
   showCodeEditor: boolean;
   onMockServerToggle: () => void;
   showMockServer: boolean;
+  onCloudStorageToggle: () => void;
+  showCloudStorage: boolean;
 }
 
 const HTTP_METHODS: HTTPMethod[] = ['get', 'post', 'put', 'delete', 'patch', 'options', 'head', 'trace'];
@@ -68,7 +71,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCodeEditorToggle,
   showCodeEditor,
   onMockServerToggle,
-  showMockServer
+  showMockServer,
+  onCloudStorageToggle,
+  showCloudStorage
 }) => {
   const { authState } = useAuth();
   const [expandedPaths, setExpandedPaths] = useState<Set<string>>(new Set());
@@ -169,10 +174,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             
             {/* View Toggle Buttons */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => requireAuth(onCodeEditorToggle)}
-                className={`flex items-center justify-center px-3 py-2 rounded-lg transition-colors text-sm ${
+                className={`flex items-center justify-center px-2 py-2 rounded-lg transition-colors text-xs ${
                   showCodeEditor
                     ? 'bg-green-100 text-green-800 hover:bg-green-200'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -180,20 +185,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 {showCodeEditor ? (
                   <>
-                    <Eye className="w-4 h-4 mr-1" />
-                    Hide Code
+                    <Eye className="w-3 h-3 mr-1" />
+                    Hide
                   </>
                 ) : (
                   <>
-                    <Code className="w-4 h-4 mr-1" />
-                    Show Code
+                    <Code className="w-3 h-3 mr-1" />
+                    Code
                   </>
                 )}
               </button>
               
               <button
                 onClick={() => requireAuth(onMockServerToggle)}
-                className={`flex items-center justify-center px-3 py-2 rounded-lg transition-colors text-sm ${
+                className={`flex items-center justify-center px-2 py-2 rounded-lg transition-colors text-xs ${
                   showMockServer
                     ? 'bg-purple-100 text-purple-800 hover:bg-purple-200'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -201,13 +206,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 {showMockServer ? (
                   <>
-                    <Eye className="w-4 h-4 mr-1" />
-                    Hide Mock
+                    <Eye className="w-3 h-3 mr-1" />
+                    Hide
                   </>
                 ) : (
                   <>
-                    <Server className="w-4 h-4 mr-1" />
-                    Mock Server
+                    <Server className="w-3 h-3 mr-1" />
+                    Mock
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={() => requireAuth(onCloudStorageToggle)}
+                className={`flex items-center justify-center px-2 py-2 rounded-lg transition-colors text-xs ${
+                  showCloudStorage
+                    ? 'bg-blue-100 text-blue-800 hover:bg-blue-200'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                {showCloudStorage ? (
+                  <>
+                    <Eye className="w-3 h-3 mr-1" />
+                    Hide
+                  </>
+                ) : (
+                  <>
+                    <Cloud className="w-3 h-3 mr-1" />
+                    Cloud
                   </>
                 )}
               </button>
