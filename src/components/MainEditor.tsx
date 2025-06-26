@@ -129,4 +129,3 @@ const requireAuth = (fn: (...args: any[]) => void) => {
     </>
   );
 };
-}
