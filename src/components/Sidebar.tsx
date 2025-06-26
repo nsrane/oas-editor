@@ -236,7 +236,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {expandedSections.has('info') && (
               <div className="pb-2">
                 <button
-                  onClick={() => requireAuth(() => onEditorStateChange({ selectedType: 'info' }))}
+                  onClick={() => onEditorStateChange({ selectedType: 'info' })}
                   className={`w-full px-6 py-2 text-left text-sm hover:bg-gray-50 transition-colors ${
                     editorState.selectedType === 'info' ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-600' : 'text-gray-700'
                   }`}
@@ -327,11 +327,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             <div key={method} className="flex items-center justify-between py-1">
                               {operation ? (
                                 <button
-                                  onClick={() => requireAuth(() => onEditorStateChange({
+                                  onClick={() => onEditorStateChange({
                                     selectedType: 'operation',
                                     selectedPath: path,
                                     selectedMethod: method
-                                  }))}
+                                  })}
                                   className={`flex-1 text-left px-2 py-1 rounded text-xs font-medium transition-colors ${
                                     METHOD_COLORS[method]
                                   } ${
@@ -423,10 +423,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {spec.components?.schemas && Object.keys(spec.components.schemas).map((schemaName) => (
                   <div key={schemaName} className="flex items-center justify-between px-6 py-2 hover:bg-gray-50">
                     <button
-                      onClick={() => requireAuth(() => onEditorStateChange({
+                      onClick={() => onEditorStateChange({
                         selectedType: 'schema',
                         selectedSchema: schemaName
-                      }))}
+                      })}
                       className={`flex-1 text-left text-sm transition-colors ${
                         editorState.selectedType === 'schema' && editorState.selectedSchema === schemaName
                           ? 'text-blue-700 font-medium'
