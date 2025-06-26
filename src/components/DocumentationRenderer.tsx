@@ -7,7 +7,7 @@ import {
   RefreshCw,
   CheckCircle
 } from 'lucide-react';
-import { OpenAPISpec, OperationObject, SchemaObject } from '../types/openapi';
+import { OpenAPISpec, OperationObject } from '../types/openapi';
 
 interface DocumentationRendererProps {
   spec: OpenAPISpec;
@@ -304,7 +304,7 @@ export const DocumentationRenderer: React.FC<DocumentationRendererProps> = ({
           </div>
           
           <div className="divide-y divide-gray-200">
-            {operations.map((op, index) => (
+            {operations.map((op) => (
               <div key={`${op.path}-${op.method}`} className="p-6">
                 <div className="flex items-center space-x-3 mb-4">
                   <span className={`px-3 py-1 rounded-md text-sm font-semibold ${op.methodColor}`}>

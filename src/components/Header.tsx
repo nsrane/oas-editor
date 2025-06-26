@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Globe, User, LogIn } from 'lucide-react';
+import { Globe, LogIn } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { UserMenu } from './auth/UserMenu';
 import { LoginDialog } from './auth/LoginDialog';

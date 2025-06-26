@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Server, Play, Store as Stop, Copy, Check, ExternalLink, Key, Clock, Activity, AlertCircle, CheckCircle, RefreshCw, Trash2, Settings, Code, Globe } from 'lucide-react';
+import { Server, Play, Copy, Check, ExternalLink, Key, Clock, Activity, AlertCircle, CheckCircle, RefreshCw, Trash2, Settings, Code, Globe } from 'lucide-react';
 import { OpenAPISpec } from '../types/openapi';
 import { useAuth } from '../hooks/useAuth';
 import { LoginDialog } from './auth/LoginDialog';
