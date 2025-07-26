@@ -1,6 +1,14 @@
 import { useState, useEffect, useCallback, createContext, useContext } from 'react';
 import { User, AuthState } from '../types/auth';
-import { exchangeCodeForToken, getUserProfile, verifyOAuthState } from '../utils/oauth';
+import { 
+  exchangeCodeForToken, 
+  getUserProfile, 
+  verifyOAuthState,
+  OAUTH_PROVIDERS,
+  OAUTH_CONFIG,
+  generateRandomState,
+  storeOAuthState
+} from '../utils/oauth';
 
 const AUTH_STORAGE_KEY = 'openapi_editor_auth';
 
@@ -73,8 +81,6 @@ export const useAuthProvider = () => {
     setAuthState(prev => ({ ...prev, error: null }));
     
     try {
-      const { OAUTH_PROVIDERS, OAUTH_CONFIG, generateRandomState, storeOAuthState } = require('../utils/oauth');
-      
       const providerConfig = OAUTH_PROVIDERS.find(p => p.id === provider);
       const config = OAUTH_CONFIG[provider];
       
