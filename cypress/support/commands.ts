@@ -35,6 +35,16 @@ declare global {
        * Custom command to add a schema
        */
       addSchema(name: string, properties: Record<string, any>): Chainable<void>
+
+      /**
+       * Custom command to mock Google OAuth login
+       */
+      loginByGoogle(user?: any): Chainable<void>
+
+      /**
+       * Custom command to mock GitHub OAuth login
+       */
+      loginByGitHub(user?: any): Chainable<void>
     }
   }
 }
@@ -110,3 +120,63 @@ Cypress.Commands.add('addSchema', (name, properties) => {
     cy.get('select').last().select(propType as string)
   })
 })
+
+// Mock Google OAuth login
+Cypress.Commands.add('loginByGoogle', (user = {}) => {
+  const mockUser = {
+    id: '12345',
+    email: 'test.user@example.com',
+    name: 'Test User',
+    picture: 'https://via.placeholder.com/150',
+    ...user
+  };
+
+  // Intercept token exchange
+  cy.intercept('POST', '/api/auth/token', {
+    statusCode: 200,
+    body: {
+      access_token: 'mock-access-token',
+      refresh_token: 'mock-refresh-token',
+      expires_in: 3600,
+    },
+  }).as('googleTokenExchange');
+
+  // Intercept user profile fetch
+  cy.intercept('GET', '/api/auth/user/google', {
+    statusCode: 200,
+    body: mockUser,
+  }).as('googleUserProfile');
+
+  // Simulate callback URL
+  cy.visit('/auth/callback/google?code=mock-code&state=mock-state');
+  cy.wait('@googleUserProfile');
+});
+
+// Mock GitHub OAuth login
+Cypress.Commands.add('loginByGitHub', (user = {}) => {
+  const mockUser = {
+    id: '67890',
+    email: 'github.user@example.com',
+    login: 'GitHub User',
+    avatar_url: 'https://via.placeholder.com/150',
+    ...user
+  };
+
+  // Intercept token exchange
+  cy.intercept('POST', '/api/auth/token', {
+    statusCode: 200,
+    body: {
+      access_token: 'mock-access-token-github',
+    },
+  }).as('githubTokenExchange');
+
+  // Intercept user profile fetch
+  cy.intercept('GET', '/api/auth/user/github', {
+    statusCode: 200,
+    body: mockUser,
+  }).as('githubUserProfile');
+
+  // Simulate callback URL
+  cy.visit('/auth/callback/github?code=mock-code&state=mock-state');
+  cy.wait('@githubUserProfile');
+});

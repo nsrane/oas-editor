@@ -27,7 +27,11 @@ export const OAuthCallback: React.FC<OAuthCallbackProps> = ({ provider }) => {
           throw new Error('No authorization code received');
         }
 
-        await handleOAuthCallback(provider, code, state || undefined);
+        if (!state) {
+          throw new Error('No state parameter received');
+        }
+
+        await handleOAuthCallback(provider, code, state);
         
         setStatus('success');
         setMessage('Authentication successful! Redirecting...');

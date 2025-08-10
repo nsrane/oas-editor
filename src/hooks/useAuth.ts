@@ -17,7 +17,7 @@ export const AuthContext = createContext<{
   authState: AuthState;
   login: (provider: 'google' | 'github') => void;
   logout: () => void;
-  handleOAuthCallback: (provider: 'google' | 'github', code: string, state?: string) => Promise<void>;
+  handleOAuthCallback: (provider: 'google' | 'github', code: string, state: string) => Promise<void>;
 } | null>(null);
 
 export const useAuth = () => {
@@ -91,7 +91,7 @@ export const useAuthProvider = () => {
       const state = generateRandomState();
       storeOAuthState(state);
       
-      const authUrl = providerConfig.getAuthUrl(config);
+      const authUrl = providerConfig.getAuthUrl(config, state);
       window.location.href = authUrl;
     } catch (error) {
       setAuthState(prev => ({
@@ -105,13 +105,13 @@ export const useAuthProvider = () => {
   const handleOAuthCallback = useCallback(async (
     provider: 'google' | 'github',
     code: string,
-    state?: string
+    state: string
   ) => {
     setAuthState(prev => ({ ...prev, isLoading: true, error: null }));
 
     try {
       // Verify state parameter for security
-      if (state && !verifyOAuthState(state)) {
+      if (!verifyOAuthState(state)) {
         throw new Error('Invalid OAuth state parameter');
       }
 

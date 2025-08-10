@@ -31,5 +31,5 @@ export interface OAuthProvider {
   name: string;
   icon: string;
   color: string;
-  getAuthUrl: (config: any) => string;
+  getAuthUrl: (config: OAuthConfig[keyof OAuthConfig], state: string) => string;
 }

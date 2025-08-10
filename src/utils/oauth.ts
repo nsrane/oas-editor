@@ -18,14 +18,15 @@ export const OAUTH_PROVIDERS: OAuthProvider[] = [
     name: 'Google',
     icon: '🔍',
     color: 'bg-red-600 hover:bg-red-700',
-    getAuthUrl: (config) => {
+    getAuthUrl: (config, state) => {
       const params = new URLSearchParams({
         client_id: config.clientId,
         redirect_uri: config.redirectUri,
         response_type: 'code',
         scope: 'openid email profile',
         access_type: 'offline',
-        prompt: 'consent'
+        prompt: 'consent',
+        state,
       });
       return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
     }
@@ -35,12 +36,12 @@ export const OAUTH_PROVIDERS: OAuthProvider[] = [
     name: 'GitHub',
     icon: '🐙',
     color: 'bg-gray-800 hover:bg-gray-900',
-    getAuthUrl: (config) => {
+    getAuthUrl: (config, state) => {
       const params = new URLSearchParams({
         client_id: config.clientId,
         redirect_uri: config.redirectUri,
         scope: 'user:email',
-        state: generateRandomState()
+        state,
       });
       return `https://github.com/login/oauth/authorize?${params.toString()}`;
     }
@@ -94,20 +95,7 @@ export const getUserProfile = async (
   provider: 'google' | 'github',
   accessToken: string
 ): Promise<any> => {
-  let profileUrl: string;
-  
-  switch (provider) {
-    case 'google':
-      profileUrl = 'https://www.googleapis.com/oauth2/v2/userinfo';
-      break;
-    case 'github':
-      profileUrl = 'https://api.github.com/user';
-      break;
-    default:
-      throw new Error(`Unsupported provider: ${provider}`);
-  }
-
-  const response = await fetch(profileUrl, {
+  const response = await fetch(`/api/auth/user/${provider}`, {
     headers: {
       'Authorization': `Bearer ${accessToken}`
     }
